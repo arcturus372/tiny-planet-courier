@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#a893b8">
+<title>Tiny Planet Courier</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='19' r='12' fill='%237ed957'/%3E%3Crect x='10' y='3' width='12' height='11' rx='1.5' fill='%23e0aa6e'/%3E%3Cpath d='M16 3v11M10 8.5h12' stroke='%23ff4f6d' stroke-width='2.5'/%3E%3C/svg%3E">
+</head>
+<body data-state="title">
+<canvas id="view" aria-label="Game view"></canvas>
+
+<div id="hud" aria-hidden="true">
+  <div id="score-box">
+    <div class="label">Score</div>
+    <div id="score">0</div>
+    <div id="deliveries"><svg viewBox="0 0 24 24"><use href="#i-parcel"/></svg><b>0</b> delivered</div>
+  </div>
+  <div id="timer-box"><div id="timer">60</div><div id="timer-add"></div></div>
+  <div id="combo-box">
+    <div class="label">Combo</div>
+    <div id="combo">×1</div>
+    <div id="combo-bar"><i></i></div>
+  </div>
+  <div id="dest">
+    <div class="stamp"><svg viewBox="-1.3 -1.3 2.6 2.6"><path id="dest-shape"/></svg></div>
+    <div><div class="label" id="dest-name"></div><div class="dist"><svg viewBox="0 0 24 24"><use href="#i-parcel"/></svg><span id="dest-dist"></span></div></div>
+  </div>
+  <div id="marker"><div class="pin"><svg viewBox="-1.3 -1.3 2.6 2.6"><path id="marker-shape"/></svg></div><div class="tip"></div><span></span></div>
+  <div id="floaters"></div>
+  <canvas id="globe" width="220" height="220"></canvas>
+  <div id="boost-box"><div class="label">Boost</div><div id="boost"><i></i></div></div>
+</div>
+<button id="pause-btn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+
+<div id="touch">
+  <div id="stick-zone"><div id="stick"><div id="knob"></div></div></div>
+  <button id="t-boost" aria-label="Boost"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></button>
+  <button id="t-jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 4 4 13h5v7h6v-7h5z"/></svg></button>
+</div>
+
+<section id="title" class="screen">
+  <div class="title-copy">
+    <h1><span>Tiny Planet</span> <span>Courier</span></h1>
+    <p>Race around a pocket-sized world with a parcel on your back. Every delivery buys you eight more seconds.</p>
+    <button class="primary" id="start">Start Delivery Run</button>
+    <label class="gfx">Graphics <select class="quality"><option value="auto">Auto</option><option value="low">Fast</option><option value="medium">Balanced</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+    <p class="best" id="title-best"></p>
+  </div>
+</section>
+
+<section id="controls" class="screen">
+  <div class="card">
+    <h2>How to deliver</h2>
+    <p>Follow the arrow to the glowing beacon and run into the circle.</p>
+    <dl class="keys">
+      <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move</dd></div>
+      <div><dt><kbd>Space</kbd></dt><dd>Jump</dd></div>
+      <div><dt><kbd>Shift</kbd></dt><dd>Boost</dd></div>
+      <div><dt>Mouse drag</dt><dd>Turn camera</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Pause</dd></div>
+    </dl>
+    <dl class="keys touch-keys">
+      <div><dt>Left thumb</dt><dd>Move</dd></div>
+      <div><dt>Arrow button</dt><dd>Jump</dd></div>
+      <div><dt>Bolt button</dt><dd>Hold to boost</dd></div>
+      <div><dt>Drag the view</dt><dd>Turn camera</dd></div>
+    </dl>
+    <p class="hint">Deliver within 12 seconds to grow your combo, up to ×5.</p>
+    <button class="primary" id="go">Got it, go!</button>
+  </div>
+</section>
+
+<section id="pause" class="screen">
+  <div class="card">
+    <h2>Paused</h2>
+    <button class="primary" id="resume">Resume</button>
+    <button class="secondary" id="restart">Restart</button>
+    <div class="setting"><label for="volume">Sound</label><input id="volume" type="range" min="0" max="100"><button id="mute" class="small" aria-pressed="false">Mute</button></div>
+    <label class="setting"><span>Graphics</span><select class="quality"><option value="auto">Auto</option><option value="low">Fast</option><option value="medium">Balanced</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+    <label class="setting"><span>Reduce motion</span><input id="motion" type="checkbox"></label>
+  </div>
+</section>
+
+<section id="over" class="screen">
+  <div class="card">
+    <h2>Time’s up!</h2>
+    <div id="final-score">0</div>
+    <p id="new-best">New personal best!</p>
+    <dl class="stats">
+      <div><dt>Deliveries</dt><dd id="s-del"></dd></div>
+      <div><dt>Best combo</dt><dd id="s-combo"></dd></div>
+      <div><dt>Personal best</dt><dd id="s-best"></dd></div>
+    </dl>
+    <button class="primary" id="again">Play Again</button>
+  </div>
+</section>
+
+<section id="fatal" class="screen"><div class="card"><h2>The game could not start</h2><p>It needs WebGL. Turn on hardware acceleration in your browser settings, or try another browser.</p></div></section>
+<div id="live" aria-live="polite"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-parcel" viewBox="0 0 24 24"><path fill="#e0aa6e" d="M3 6h18v14H3z"/><path fill="#ff5a4d" d="M10.5 6h3v14h-3zM3 11.5h18v3H3z"/></symbol></svg>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
